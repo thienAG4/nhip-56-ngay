@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Nhịp 56 ngày</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script src="store.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Nhịp 56 ngày</h1>
+      <p class="muted">Intern Analytics Engineer, 23/11/2026 đến 17/01/2027</p>
+    </div>
+    <div>
+      <p id="clock" class="num"></p>
+      <p id="save" class="small muted" role="status">Đang tải các mục đã tick…</p>
+    </div>
+  </header>
+  <nav id="strip" class="strip" aria-label="Chọn tuần"></nav>
+  <section id="kpis" class="kpis" aria-label="KPI"></section>
+  <div class="cols">
+    <main id="week" class="week"></main>
+    <aside class="side">
+      <section><h2 id="dayTitle">Hôm nay</h2><div id="sched"></div></section>
+      <section><h2>Mốc phải đạt</h2><div id="miles"></div></section>
+    </aside>
+  </div>
+  <details id="access" class="access">
+    <summary>Quyền tick trên máy này</summary>
+    <p id="accessMsg" role="status">Chủ trang cần một token GitHub để tick. Người khác chỉ xem được lộ trình.</p>
+    <ol>
+      <li>Mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">trang tạo fine-grained token</a>.</li>
+      <li>Repository access: Only select repositories, chọn <code>nhip-56-ngay-data</code>.</li>
+      <li>Permissions: Contents, Read and write. Không chọn quyền nào khác.</li>
+      <li>Expiration: đặt sau 17/01/2027. Tạo xong thì dán vào ô dưới.</li>
+    </ol>
+    <form id="accessForm">
+      <label for="token">Token</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <button type="submit">Lưu trên máy này</button>
+      <button type="button" id="forget" hidden>Xóa token khỏi máy này</button>
+    </form>
+  </details>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

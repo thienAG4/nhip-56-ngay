@@ -101,3 +101,9 @@ textarea { width: 100%; min-height: 76px; padding: 10px 12px; border: 1px solid 
 .access input { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .access button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
 .access button:hover { border-color: var(--accent); }
+
+.locked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 16px; border: 1px solid var(--warn); border-radius: 6px; background: var(--surface); }
+.locked p { flex: 1 1 260px; min-width: 0; font-weight: 600; }
+.locked button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+/* A disabled control swallows clicks; let them reach the row so it can answer. */
+.task input:disabled, .counter button:disabled, textarea:disabled { pointer-events: none; }

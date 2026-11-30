@@ -45,11 +45,13 @@ async function flush(k) {
   delete inflight[k]; render(); flush(k);
 }
 
-let cur = 0;
+let cur = 0, drawnTop = "", drawnWeek = "";
+const changed = (was, parts) => { const now = JSON.stringify(parts); return was === now ? null : now; };
 function fromHash() { const m = /^#tuan-([1-8])$/.exec(location.hash); return m ? m[1] - 1 : Math.min(7, Math.max(0, Math.floor(vn().day / 7))); }
 function renderTop() {
   const n = vn();
   $("clock").textContent = n.day < 0 ? "Còn " + -n.day + " ngày nữa bắt đầu" : n.day > 55 ? "Đã hết 8 tuần" : n.hm + " ngày " + n.date + ", tuần " + (Math.floor(n.day / 7) + 1) + "/8, ngày " + (n.day + 1) + "/56, còn " + (55 - n.day) + " ngày";
+  const sig = changed(drawnTop, [n.day, cur, ready, KEYS.map(st)]); if (!sig) return; drawnTop = sig;
   $("strip").replaceChildren(...PLAN.map((w, i) => {
     const t = tasksOf(i).length, d = doneIn(i), days = el("span", { className: "days" }), fill = el("b");
     for (let x = 0; x < 7; x++) { const g = i * 7 + x; days.append(el("i", { className: g < n.day ? "past" : g === n.day ? "today" : "" })); }
@@ -71,6 +73,7 @@ function renderTop() {
 }
 function renderWeek() {
   const i = cur, w = PLAN[i], k = KEYS[i], s = st(k), off = !ready || readOnly, keep = document.activeElement?.id, box = $("week");
+  const sig = changed(drawnWeek, [i, off, s]); if (!sig) return; drawnWeek = sig;
   const head = el("div", { className: "weekhead" }, el("p", { className: "small muted num", textContent: "Tuần " + (i + 1) + ", " + dm(START + i * 7 * DAY) + " đến " + dm(START + (i * 7 + 6) * DAY) }), el("h2", { textContent: w.t }));
   const cs = el("div", { className: "counters" });
   for (const [n, label] of [["dsa", "Bài DSA"], ["sql", "Bài SQL 50"]]) {
@@ -118,7 +121,7 @@ setInterval(() => { renderTop(); renderSide(); }, 60000);
 (async () => {
   const use = n => window.claude?.use ? window.claude.use(n) : Promise.resolve(null);
   const [d, u] = await Promise.all([use("db"), use("user")]);
-  if (!d) { status("Đang ở chế độ xem. Thêm token ở cuối trang để tick.", "warn"); return; }
+  if (!d) { status("Đang ở chế độ xem.", "warn"); return; }
   db = d; const can = u ? await u.canEdit().catch(() => null) : null; readOnly = can === false;
   const slow = setTimeout(() => status("Chưa kết nối được dữ liệu đã lưu, đang thử lại.", "warn"), 10000);
   db.collection("progress").onSnapshot(q => {

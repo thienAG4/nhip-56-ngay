@@ -29,6 +29,7 @@
   }
   function emit() {
     const docs = Object.keys(data).filter(k => WEEK.test(k)).map(id => ({ id, exists: true, data: () => data[id] }));
+    document.getElementById("locked").hidden = true;
     onData?.({ docs, metadata: { fromCache: false, hasPendingWrites: false } });
   }
   // All weeks share one file, so writes run one after another. A conflict re-reads the file and reapplies only this change.
@@ -64,12 +65,27 @@
   function panel(message) {
     const box = document.getElementById("access"); if (!box) return;
     box.open = true; document.getElementById("accessMsg").textContent = message;
+    document.getElementById("lockedMsg").textContent = "Chưa tick được. " + message;
+    document.getElementById("locked").hidden = false;
+  }
+  function showAccess() {
+    document.getElementById("access").open = true;
+    const input = document.getElementById("token");
+    input.scrollIntoView({ block: "center" }); input.focus({ preventScroll: true });
   }
   document.addEventListener("DOMContentLoaded", () => {
     const msg = document.getElementById("accessMsg"), input = document.getElementById("token"), forget = document.getElementById("forget");
     forget.hidden = !token;
     document.getElementById("access").open = !token;
     if (token) msg.textContent = "Máy này đã có token.";
+    else panel("Máy này chưa có token nên trang chỉ để xem.");
+    document.getElementById("unlock").addEventListener("click", showAccess);
+    document.getElementById("week").addEventListener("click", e => {
+      if (document.getElementById("locked").hidden) return;
+      const row = e.target.closest(".task, .counter, .group");
+      const control = row?.querySelector(row.matches(".task") ? "input" : row.matches(".counter") ? "button:last-of-type" : "textarea");
+      if (control?.disabled) { e.preventDefault(); showAccess(); }
+    });
     document.getElementById("accessForm").addEventListener("submit", e => {
       e.preventDefault(); const v = input.value.trim(); if (!v) return;
       try { localStorage.setItem(KEY, v); location.reload(); } catch { msg.textContent = "Trình duyệt đang chặn lưu dữ liệu nên không giữ được token."; }

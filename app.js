@@ -81,24 +81,65 @@ function renderWeek() {
     const btn = (t, d, a) => { const b = el("button", { type: "button", id: k + n + a, textContent: t, disabled: off || (d < 0 && v === 0), onclick: () => { change(k, { counts: { [n]: Math.max(0, count(i, n) + d) } }); render(); } }); b.setAttribute("aria-label", (d > 0 ? "Thêm 1 " : "Bớt 1 ") + label); return b; };
     cs.append(el("div", { className: "counter" }, el("span", { textContent: label }), btn("−", -1, "m"), el("output", { className: "num", textContent: v + "/" + w[n] }), btn("+", 1, "p")));
   }
+  const sqlBox = SQL50[k] ? problems(SQL50[k], "Bài SQL 50 tuần này", count(i, "sql") < w.sql) : null;
   const groups = Object.entries(w.g).map(([g, list]) => el("div", { className: "group" }, el("h3", { textContent: g + "  " + list.filter(t => s.done[t[0]]).length + "/" + list.length }), ...list.map(([id, text, h, tag]) => {
     const at = s.done[id], c = el("input", { type: "checkbox", id: k + "-" + id, checked: !!at, disabled: off, onchange: e => { change(k, { done: { [id]: e.target.checked ? new Date().toISOString() : null } }); render(); } });
     const txt = el("span", {}, el("span", { className: "txt", textContent: text }));
     if (h) txt.append(el("span", { className: "small muted num", textContent: "  ~" + String(h).replace(".", ",") + "h" }));
     if (tag) txt.append(el("span", { className: "tag", textContent: tag }));
     if (at) { const d = new Date(Date.parse(at) + 7 * 36e5); if (!isNaN(d)) txt.append(el("span", { className: "when num", textContent: "Xong " + dm(d.getTime()) })); }
-    return el("label", { className: "task" + (at ? " done" : "") }, c, txt);
+    const row = el("label", { className: "task" + (at ? " done" : "") }, c, txt), extra = mats(k, id, !!at);
+    return extra ? el("div", { className: "item" }, row, extra) : row;
   })));
   const old = $("note-" + k), typing = old && old === document.activeElement;
   let ta = old;
   if (!typing) { ta = el("textarea", { id: "note-" + k, placeholder: "Vướng ở đâu, cần đổi gì?", maxLength: 2000 }); ta.value = s.note; let tm; const save = () => { clearTimeout(tm); if (ta.value !== st(k).note) change(k, { note: ta.value }); }; ta.oninput = () => { clearTimeout(tm); tm = setTimeout(save, 900); }; ta.onblur = save; }
   ta.disabled = off;
   if (typing) { // keep the live textarea (and its caret) in place while refreshing everything above it
-    const nb = ta.closest(".group"); [...box.children].forEach(c => c !== nb && c.remove()); nb.before(head, ...(cs.children.length ? [cs] : []), ...groups);
+    const nb = ta.closest(".group"); [...box.children].forEach(c => c !== nb && c.remove()); nb.before(head, ...(cs.children.length ? [cs] : []), ...(sqlBox ? [sqlBox] : []), ...groups);
   } else {
-    box.replaceChildren(head, ...(cs.children.length ? [cs] : []), ...groups, el("div", { className: "group" }, el("label", { htmlFor: "note-" + k, className: "small muted", textContent: "Ghi chú tuần cho Claude đọc" }), ta));
+    box.replaceChildren(head, ...(cs.children.length ? [cs] : []), ...(sqlBox ? [sqlBox] : []), ...groups, el("div", { className: "group" }, el("label", { htmlFor: "note-" + k, className: "small muted", textContent: "Ghi chú tuần cho Claude đọc" }), ta));
     if (keep && box.querySelector("#" + CSS.escape(keep))) $(keep).focus({ preventScroll: true });
   }
+}
+// Materials under each task: videos open in YT Việt Dub on this computer, LeetCode problems carry difficulty and type.
+const DUB = "http://127.0.0.1:8765/";
+const ytUrl = m => "https://www.youtube.com/watch?v=" + m.v + (m.s ? "&t=" + m.s + "s" : "");
+function videoRow(m) {
+  const note = el("span", { className: "small muted" }), yt = ytUrl(m);
+  const open = el("a", { className: "btn", href: DUB, target: "_blank", rel: "noopener", textContent: "Xem trong YT Việt Dub" });
+  open.addEventListener("click", () => {
+    const ok = () => { note.textContent = "Đã chép link. Dán vào ô của YT Việt Dub" + (m.s ? ", tua tới " + m.from + "." : "."); };
+    const fail = () => { note.textContent = "Chưa chép được. Link: "; note.append(el("code", { className: "pick", textContent: yt })); };
+    try { navigator.clipboard.writeText(yt).then(ok, fail); } catch { fail(); }
+  });
+  return el("li", { className: "mat" }, el("span", { className: "kind", textContent: "Video" }),
+    el("span", { className: "what" }, el("span", { textContent: m.l }), el("span", { className: "small muted num", textContent: m.src + ", " + m.from + " đến " + m.to })),
+    el("span", { className: "acts" }, open, el("a", { className: "small", href: yt, target: "_blank", rel: "noopener", textContent: "Mở trên YouTube" }), note));
+}
+function linkRow(m) {
+  return el("li", { className: "mat" }, el("span", { className: "kind", textContent: "Đọc" }),
+    el("span", { className: "what" }, el("a", { href: m.u, target: "_blank", rel: "noopener", textContent: m.l }), el("span", { className: "small muted", textContent: new URL(m.u).hostname.replace(/^www\./, "") })));
+}
+const gapRow = m => el("li", { className: "mat gap" }, el("span", { className: "kind", textContent: "Thiếu" }), el("span", { className: "what small", textContent: m.gap }));
+function problems(list, title, openNow) {
+  const ol = el("ol", { className: "probs" }, ...list.map(p => {
+    const tags = p.tags.filter(t => t !== p.k && t !== "Database").slice(0, 3);
+    return el("li", {}, el("a", { href: "https://leetcode.com/problems/" + p.slug + "/", target: "_blank", rel: "noopener", className: "num", textContent: p.id + ". " + p.t }),
+      el("span", { className: "diff " + p.d.toLowerCase(), textContent: p.d }), el("span", { className: "cat", textContent: p.k }),
+      ...tags.map(t => el("span", { className: "chip", textContent: t })));
+  }));
+  const easy = list.filter(p => p.d === "Easy").length;
+  return el("details", { className: "mats", open: openNow }, el("summary", { textContent: title + ": " + list.length + " bài, " + easy + " Easy, " + (list.length - easy) + " Medium/Hard" }), ol);
+}
+function mats(k, id, done) {
+  const list = MAT[k]?.[id] || [], probs = LC[k]?.[id];
+  if (!list.length && !probs) return null;
+  const box = el("div", { className: "matbox" });
+  if (list.length) box.append(el("details", { className: "mats", open: !done }, el("summary", { textContent: "Xem gì, ở đâu (" + list.length + ")" }),
+    el("ul", { className: "matlist" }, ...list.map(m => m.v ? videoRow(m) : m.u ? linkRow(m) : gapRow(m)))));
+  if (probs) box.append(problems(probs, "Bài LeetCode", !done));
+  return box;
 }
 function renderSide() {
   const n = vn(), wd = ((n.day % 7) + 7) % 7, names = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];

@@ -34,12 +34,6 @@ const MAT = {
     "l": "CS50P Week 9: Et Cetera"
    }
   ],
-  "py-gen": [
-   {
-    "u": "https://cs50.harvard.edu/python/project/",
-    "l": "CS50P Final Project: yêu cầu và cách nộp"
-   }
-  ],
   "wsl": [
    {
     "u": "https://learn.microsoft.com/en-us/windows/wsl/install",
@@ -90,6 +84,30 @@ const MAT = {
    {
     "u": "https://youpass.vn/luyen-thi/ielts/speaking",
     "l": "YouPass Speaking AI"
+   }
+  ],
+  "ds-pick": [
+   {
+    "k": "Tiêu chí",
+    "note": "Bắt buộc: mỗi dòng là một giao dịch có thời điểm, từ 100k dòng; có mã người gửi và người nhận hoặc merchant, loại giao dịch, số tiền, nhãn gian lận."
+   },
+   {
+    "k": "Nên có",
+    "note": "Số dư trước/sau, thông tin user, danh mục merchant, trạng thái giao dịch. Giấy phép cho phép dùng, chạy vừa máy 16GB RAM."
+   },
+   {
+    "k": "Dự phòng",
+    "note": "Thiếu thông tin user: làm cohort theo giao dịch đầu tiên và bỏ SCD."
+   }
+  ],
+  "ds-profile": [
+   {
+    "v": "wQQR60KtnFY",
+    "s": 50490,
+    "from": "14:01:30",
+    "to": "16:45:00",
+    "l": "Pandas: học trước các bài đọc file, lọc/sắp xếp, group by và bài EDA cuối phần (khoảng 1h)",
+    "src": "Data Analyst Bootcamp, Alex The Analyst"
    }
   ]
  },
@@ -148,7 +166,7 @@ const MAT = {
     "s": 50490,
     "from": "14:01:30",
     "to": "16:45:00",
-    "l": "Pandas",
+    "l": "Pandas: xem nốt các bài chưa xem ở tuần 2",
     "src": "Data Analyst Bootcamp, Alex The Analyst"
    }
   ],
@@ -243,6 +261,16 @@ const MAT = {
     "u": "https://youpass.vn/luyen-thi/ielts/speaking",
     "l": "YouPass Speaking AI"
    }
+  ],
+  "dwh-design": [
+   {
+    "v": "SSKVgrwhzus",
+    "s": 84064,
+    "from": "23:21:04",
+    "to": "24:32:54",
+    "l": "Xem lại kiến trúc DWH: Bronze, Silver, Gold",
+    "src": "SQL Full Course, Data with Baraa"
+   }
   ]
  },
  "w4": {
@@ -286,6 +314,10 @@ const MAT = {
    {
     "u": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
     "l": "Airflow: chạy bằng Docker Compose"
+   },
+   {
+    "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+    "l": "Airflow Docs: DAG Runs (catchup và backfill)"
    }
   ],
   "dsa-k1": [

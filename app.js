@@ -102,20 +102,16 @@ function renderWeek() {
     if (keep && box.querySelector("#" + CSS.escape(keep))) $(keep).focus({ preventScroll: true });
   }
 }
-// Materials under each task: videos open in YT Việt Dub on this computer, LeetCode problems carry difficulty and type.
+// Materials under each task: videos open in YT Việt Dub on this computer (?url=…&t=…), LeetCode problems carry difficulty and type.
 const DUB = "http://127.0.0.1:8765/";
 const ytUrl = m => "https://www.youtube.com/watch?v=" + m.v + (m.s ? "&t=" + m.s + "s" : "");
 function videoRow(m) {
-  const note = el("span", { className: "small muted" }), yt = ytUrl(m);
-  const open = el("a", { className: "btn", href: DUB, target: "_blank", rel: "noopener", textContent: "Xem trong YT Việt Dub" });
-  open.addEventListener("click", () => {
-    const ok = () => { note.textContent = "Đã chép link. Dán vào ô của YT Việt Dub" + (m.s ? ", tua tới " + m.from + "." : "."); };
-    const fail = () => { note.textContent = "Chưa chép được. Link: "; note.append(el("code", { className: "pick", textContent: yt })); };
-    try { navigator.clipboard.writeText(yt).then(ok, fail); } catch { fail(); }
-  });
+  const yt = ytUrl(m), dub = DUB + "?url=" + encodeURIComponent(yt) + (m.s ? "&t=" + m.s : "");
   return el("li", { className: "mat" }, el("span", { className: "kind", textContent: "Video" }),
     el("span", { className: "what" }, el("span", { textContent: m.l }), el("span", { className: "small muted num", textContent: m.src + ", " + m.from + " đến " + m.to })),
-    el("span", { className: "acts" }, open, el("a", { className: "small", href: yt, target: "_blank", rel: "noopener", textContent: "Mở trên YouTube" }), note));
+    el("span", { className: "acts" }, el("a", { className: "btn", href: dub, target: "_blank", rel: "noopener", textContent: "Xem trong YT Việt Dub" }),
+      el("a", { className: "small", href: yt, target: "_blank", rel: "noopener", textContent: "Mở trên YouTube" }),
+      el("span", { className: "small muted", textContent: "Mở thẳng video, tua sẵn tới " + m.from + ". App phải đang chạy trên máy này." })));
 }
 function linkRow(m) {
   return el("li", { className: "mat" }, el("span", { className: "kind", textContent: "Đọc" }),
